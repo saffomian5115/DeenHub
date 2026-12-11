@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+/*
+  Poori app ki classes yahin hain, taake baad ke phases me ye file na khole.
+  Layout: container-page, page-title, page-sub, toolbar, breadcrumbs, grid-cards, stack
+  Parts:  card, tile, stat, badge, empty, muted, tabs/tab
+  Forms:  btn (btn-primary, btn-danger, btn-sm), input, label, form, form-box, alert (alert-error, alert-success)
+  Table:  table-wrap, table
+  Text:   arabic, urdu lang-ur, english lang-en, roman, mark
+  Names:  name-hero (in), progress, name-tile (active)
+*/
+
+:root {
+  --bg: #06231f;
+  --bg2: #0c3a33;
+  --gold: #e6c36a;
+  --cream: #f5ecd2;
+  --mute: #8fb3aa;
+  --line: rgba(230, 195, 106, 0.35);
+  --panel: rgba(4, 25, 22, 0.65);
+  --reader-scale: 1;
+}
+
+@layer base {
+  html { background: var(--bg); color-scheme: dark; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: radial-gradient(circle at 50% 0%, var(--bg2), var(--bg) 70%) fixed;
+    color: var(--cream);
+    font-family: system-ui, "Segoe UI", sans-serif;
+  }
+  :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+}
+
+@layer components {
+  .container-page { width: 100%; max-width: 68rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  .page-title { font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 700; color: var(--gold); }
+  .page-sub { color: var(--mute); margin: 0.25rem 0 1.25rem; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
+  .breadcrumbs { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.9rem; color: var(--mute); margin-bottom: 0.75rem; }
+  .breadcrumbs a:hover { color: var(--gold); }
+  .grid-cards { display: grid; gap: 0.85rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+  .stack { display: flex; flex-direction: column; gap: 0.85rem; }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; padding: 1.1rem; }
+  .card:target { border-color: var(--gold); box-shadow: 0 0 24px rgba(230, 195, 106, 0.35); }
+  .tile { display: block; transition: border-color 0.2s, transform 0.2s; }
+  .tile:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .stat { font-size: 2rem; font-weight: 700; color: var(--gold); }
+  .badge { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 0.1rem 0.65rem; font-size: 0.75rem; color: var(--mute); }
+  .empty { text-align: center; color: var(--mute); padding: 3rem 1rem; }
+  .muted { color: var(--mute); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+  .tab { border: 1px solid var(--line); border-radius: 999px; padding: 0.35rem 0.9rem; font-size: 0.9rem; }
+  .tab.active { background: var(--gold); border-color: var(--gold); color: var(--bg); font-weight: 600; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; cursor: pointer;
+    border: 1px solid var(--gold); border-radius: 999px; padding: 0.5rem 1.1rem; color: var(--gold); transition: 0.2s;
+  }
+  .btn:hover { background: var(--gold); color: var(--bg); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: var(--gold); color: var(--bg); font-weight: 700; }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-danger { border-color: #f08a80; color: #f08a80; }
+  .btn-danger:hover { background: #f08a80; color: var(--bg); }
+  .btn-sm { padding: 0.2rem 0.75rem; font-size: 0.85rem; }
+  .btn.active { background: var(--gold); color: var(--bg); }
+
+  .input { width: 100%; background: var(--bg); color: var(--cream); border: 1px solid var(--line); border-radius: 0.6rem; padding: 0.55rem 0.8rem; }
+  .input:focus { border-color: var(--gold); }
+  textarea.input { min-height: 7rem; }
+  .label { display: block; font-size: 0.9rem; color: var(--mute); margin-bottom: 0.25rem; }
+  .form { display: flex; flex-direction: column; gap: 0.9rem; }
+  .form-box { max-width: 26rem; margin: 1rem auto; }
+  .alert { border: 1px solid var(--line); border-radius: 0.6rem; padding: 0.6rem 0.8rem; font-size: 0.9rem; }
+  .alert-error { border-color: #f08a80; color: #ffb4ac; }
+  .alert-success { border-color: #7fd6a4; color: #a8ebc4; }
+
+  .table-wrap { overflow-x: auto; }
+  .table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  .table th, .table td { text-align: left; vertical-align: top; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--line); }
+  .table th { color: var(--gold); }
+
+  .arabic { font-family: "Amiri", serif; direction: rtl; text-align: right; line-height: 2.2; font-size: calc(1.75rem * var(--reader-scale)); color: var(--gold); }
+  .urdu { font-family: "Noto Nastaliq Urdu", serif; direction: rtl; text-align: right; line-height: 2.4; font-size: calc(1.05rem * var(--reader-scale)); }
+  .english { direction: ltr; text-align: left; line-height: 1.7; font-size: calc(1rem * var(--reader-scale)); }
+  .roman { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 1.35rem; }
+  mark { background: rgba(230, 195, 106, 0.4); color: #fff; border-radius: 0.2rem; }
+
+  .name-hero { text-align: center; min-height: 20rem; display: flex; flex-direction: column; justify-content: center; gap: 0.75rem; }
+  .name-hero .arabic { text-align: center; font-size: clamp(3rem, 12vw, 5.5rem); line-height: 1.6; }
+  .name-hero .urdu, .name-hero .english { text-align: center; }
+  .name-hero.in .arabic { animation: zoomGlow 0.55s ease both; }
+  .name-hero.in .roman { animation: rise 0.45s 0.08s ease both; }
+  .name-hero.in .urdu { animation: rise 0.45s 0.16s ease both; }
+  .progress { height: 5px; background: rgba(255, 255, 255, 0.12); border-radius: 5px; overflow: hidden; }
+  .progress > div { height: 100%; background: var(--gold); }
+  .name-tile { cursor: pointer; text-align: center; }
+  .name-tile.active { border-color: var(--gold); box-shadow: 0 0 20px rgba(230, 195, 106, 0.3); }
+}
+
+/* Urdu / English toggle */
+html[data-lang="ur"] .lang-en,
+html[data-lang="en"] .lang-ur { display: none; }
+
+@keyframes zoomGlow { from { opacity: 0; transform: scale(0.75); filter: blur(6px); } to { opacity: 1; transform: scale(1); filter: blur(0); } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

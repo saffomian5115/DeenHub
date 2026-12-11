@@ -1,0 +1,33 @@
+{
+  "name": "deenhub",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.19" },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "seed:names": "node --env-file=.env.local scripts/seed-names.mjs",
+    "seed:quran": "node --env-file=.env.local scripts/seed-quran.mjs",
+    "seed:hadith": "node --env-file=.env.local scripts/seed-hadith.mjs",
+    "admin": "node --env-file=.env.local scripts/create-admin.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource/amiri": "^5",
+    "@fontsource/cormorant-garamond": "^5",
+    "@fontsource/noto-nastaliq-urdu": "^5",
+    "bcryptjs": "^3.0.3",
+    "mongoose": "^9.13.4",
+    "next": "^16.5.1",
+    "next-auth": "^4.24.15",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "vitest": "^5.1.2"
+  }
+}
