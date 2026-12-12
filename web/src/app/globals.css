@@ -103,7 +103,27 @@
 }
 
 /* Grid / List toggle (ViewToggle) */
-html[data-view="list"] .grid-cards { grid-template-columns: 1fr; }
+.view-btn { width: 2.2rem; height: 2.2rem; padding: 0; }
+.view-btn svg { width: 1.15rem; height: 1.15rem; }
+
+/* List view: aik column, har card compact row */
+html[data-view="list"] .grid-cards { grid-template-columns: 1fr; gap: 0.55rem; }
+html[data-view="list"] .grid-cards > .card { padding: 0.8rem 1rem; transition: background-color 0.2s, border-color 0.2s; }
+html[data-view="list"] .grid-cards > .tile:hover { transform: none; }
+html[data-view="list"] .grid-cards > .card:hover { background: rgba(230, 195, 106, 0.1); }
+
+/* Center wale cards (hadith books) list me aik row ban jate hain */
+html[data-view="list"] .card.tile.text-center {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.85rem; text-align: left;
+}
+html[data-view="list"] .card.tile.text-center > .arabic { margin-left: auto; }
+html[data-view="list"] .card.tile.text-center > .badge { margin-top: 0; }
+
+/* Names list: number, Arabic, roman, Urdu, English aik row me */
+html[data-view="list"] .card.name-tile { flex-direction: row; align-items: center; text-align: left; gap: 0.5rem; }
+html[data-view="list"] .card.name-tile > .name-body {
+  flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.7rem; text-align: left;
+}
 
 /* Urdu / English toggle */
 html[data-lang="ur"] .lang-en,

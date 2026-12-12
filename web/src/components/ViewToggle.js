@@ -2,15 +2,28 @@
 
 import { useEffect, useState } from "react";
 
-const OPTIONS = [
-  { value: "grid", label: "Grid" },
-  { value: "list", label: "List" },
-];
 const STORAGE_KEY = "deenhub-view";
 
+const GridIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3" y="3" width="7" height="7" rx="1.5" />
+    <rect x="14" y="3" width="7" height="7" rx="1.5" />
+    <rect x="3" y="14" width="7" height="7" rx="1.5" />
+    <rect x="14" y="14" width="7" height="7" rx="1.5" />
+  </svg>
+);
+
+const ListIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M9 6h12M9 12h12M9 18h12" />
+    <path d="M4 6h.01M4 12h.01M4 18h.01" />
+  </svg>
+);
+
 /**
- * Grid / List switch. Html pe data-view lagata hai, jo globals.css me
- * .grid-cards ko aik column (list) bana deta hai. Pasand yaad rehti hai.
+ * Aik hi icon button: click se grid aur list ke darmiyan switch hota hai.
+ * Html pe data-view lagata hai, jo globals.css me .grid-cards ko list bana deta hai.
+ * Pasand yaad rehti hai.
  */
 export default function ViewToggle() {
   const [view, setView] = useState("grid");
@@ -18,7 +31,7 @@ export default function ViewToggle() {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (OPTIONS.some((o) => o.value === saved)) {
+      if (saved === "grid" || saved === "list") {
         setView(saved);
         document.documentElement.dataset.view = saved;
       }
@@ -27,27 +40,21 @@ export default function ViewToggle() {
     return () => delete document.documentElement.dataset.view;
   }, []);
 
-  const change = (value) => {
-    setView(value);
-    document.documentElement.dataset.view = value;
+  const isList = view === "list";
+  const label = isList ? "Show as grid" : "Show as list";
+
+  const toggle = () => {
+    const next = isList ? "grid" : "list";
+    setView(next);
+    document.documentElement.dataset.view = next;
     try {
-      localStorage.setItem(STORAGE_KEY, value);
+      localStorage.setItem(STORAGE_KEY, next);
     } catch {}
   };
 
   return (
-    <div className="tabs !mb-0" role="group" aria-label="View as grid or list">
-      {OPTIONS.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          className={`tab ${view === option.value ? "active" : ""}`}
-          aria-pressed={view === option.value}
-          onClick={() => change(option.value)}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
+    <button type="button" className="btn btn-sm view-btn" onClick={toggle} title={label} aria-label={label}>
+      {isList ? <GridIcon /> : <ListIcon />}
+    </button>
   );
 }

@@ -12,7 +12,7 @@ export default function NameCard({ name, highlight = "", active = false, onSelec
 
   return (
     <article id={`name-${name.number}`} className={`card scroll-mt-24 flex flex-col items-center gap-2 text-center ${onSelect ? "name-tile" : ""} ${active ? "active" : ""}`}>
-      <Body {...bodyProps} className={`block w-full text-center ${onSelect ? "cursor-pointer" : ""}`}>
+      <Body {...bodyProps} className={`name-body block w-full text-center ${onSelect ? "cursor-pointer" : ""}`}>
         <span className="badge">{name.number}</span>
         <span className="arabic block !text-center" lang="ar"><Highlight text={name.arabic} query={highlight} /></span>
         <span className="roman block"><Highlight text={name.roman} query={highlight} /></span>
