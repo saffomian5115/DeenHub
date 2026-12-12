@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import { adminOrError, fail, readJson } from "@/lib/adminApi";
 import User from "@/models/User";
 import Bookmark from "@/models/Bookmark";
+import Feedback from "@/models/Feedback";
 
 const ACTIONS = ["block", "unblock", "delete"];
 
@@ -25,6 +26,7 @@ export async function POST(request) {
   if (action === "delete") {
     await User.deleteOne({ _id: id });
     await Bookmark.deleteMany({ userId: id }); // deleted user ke bookmarks bhi
+    await Feedback.deleteMany({ userId: id }); // aur unke feedback messages bhi
     return NextResponse.json({ ok: true });
   }
 

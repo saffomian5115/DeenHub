@@ -6,7 +6,7 @@ export const metadata = { title: { default: "Admin", template: "%s | Admin | Dee
 const TABS = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/users", label: "Users" },
-  { href: "/admin/names", label: "Names" },
+  { href: "/admin/feedback", label: "Feedback" },  { href: "/admin/names", label: "Names" },
   { href: "/admin/ayahs", label: "Quran translations" },
   { href: "/admin/hadith", label: "Hadith" },
 ];

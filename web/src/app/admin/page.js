@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { BOOKS } from "@/lib/books";
 import User from "@/models/User";
+import Feedback from "@/models/Feedback";
 import Bookmark from "@/models/Bookmark";
 import Surah from "@/models/Surah";
 import Ayah from "@/models/Ayah";
@@ -17,7 +18,7 @@ const fmt = (n) => n.toLocaleString("en-US");
 export default async function AdminDashboard() {
   await requireAdmin("/admin");
   await connectDB();
-  const [users, admins, bookmarks, surahs, ayahs, names, perBook] = await Promise.all([
+  const [users, admins, bookmarks, surahs, ayahs, names, perBook, newFeedback] = await Promise.all([
     User.countDocuments(),
     User.countDocuments({ role: "admin" }),
     Bookmark.countDocuments(),
@@ -25,12 +26,14 @@ export default async function AdminDashboard() {
     Ayah.countDocuments(),
     Name.countDocuments(),
     Hadith.aggregate([{ $group: { _id: "$book", count: { $sum: 1 } } }]),
+    Feedback.countDocuments({ status: "new" }),
   ]);
   const hadithOf = new Map(perBook.map((b) => [b._id, b.count]));
   const hadithTotal = perBook.reduce((sum, b) => sum + b.count, 0);
 
   const cards = [
     { label: "Registered users", value: users, note: `${admins} admin`, href: "/admin/users" },
+    { label: "Feedback (new)", value: newFeedback, note: "Unread messages", href: "/admin/feedback" },
     { label: "Bookmarks", value: bookmarks },
     { label: "Surahs", value: surahs, note: `${fmt(ayahs)} ayahs`, href: "/admin/ayahs" },
     { label: "Hadith", value: hadithTotal, note: `${perBook.length} books`, href: "/admin/hadith" },
