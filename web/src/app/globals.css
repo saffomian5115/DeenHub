@@ -102,6 +102,9 @@
   .name-tile.active { border-color: var(--gold); box-shadow: 0 0 20px rgba(230, 195, 106, 0.3); }
 }
 
+/* Grid / List toggle (ViewToggle) */
+html[data-view="list"] .grid-cards { grid-template-columns: 1fr; }
+
 /* Urdu / English toggle */
 html[data-lang="ur"] .lang-en,
 html[data-lang="en"] .lang-ur { display: none; }

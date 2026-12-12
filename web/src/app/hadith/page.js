@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ViewToggle from "@/components/ViewToggle";
 import { connectDB } from "@/lib/db";
 import Book from "@/models/Book";
 
@@ -12,7 +13,10 @@ export default async function HadithPage() {
   return (
     <>
       <h1 className="page-title">Hadith</h1>
-      <p className="page-sub">Five books, with Arabic, Urdu and English</p>
+      <div className="toolbar">
+        <p className="page-sub !mb-0">Five books, with Arabic, Urdu and English</p>
+        <ViewToggle />
+      </div>
 
       {books.length ? (
         <div className="grid-cards">

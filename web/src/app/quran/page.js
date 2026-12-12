@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ViewToggle from "@/components/ViewToggle";
 import { connectDB } from "@/lib/db";
 import Surah from "@/models/Surah";
 
@@ -12,7 +13,10 @@ export default async function QuranPage() {
   return (
     <>
       <h1 className="page-title">Quran Majeed</h1>
-      <p className="page-sub">114 Surahs with Urdu and English translation</p>
+      <div className="toolbar">
+        <p className="page-sub !mb-0">114 Surahs with Urdu and English translation</p>
+        <ViewToggle />
+      </div>
 
       {surahs.length ? (
         <div className="grid-cards">

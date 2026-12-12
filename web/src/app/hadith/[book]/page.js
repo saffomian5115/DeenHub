@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import HadithJump from "@/components/HadithJump";
+import ViewToggle from "@/components/ViewToggle";
 import { connectDB } from "@/lib/db";
 import { getBook } from "@/lib/books";
 import Book from "@/models/Book";
@@ -42,7 +43,10 @@ export default async function BookPage({ params }) {
         <p className="page-sub">{book.hadithCount.toLocaleString("en-US")} hadith · {chapters.length} chapters</p>
       </header>
 
-      <div className="toolbar"><HadithJump book={slug} /></div>
+      <div className="toolbar">
+        <HadithJump book={slug} />
+        <ViewToggle />
+      </div>
 
       {chapters.length ? (
         <div className="grid-cards">
