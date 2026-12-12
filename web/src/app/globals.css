@@ -116,14 +116,22 @@ html[data-view="list"] .grid-cards > .card:hover { background: rgba(230, 195, 10
 html[data-view="list"] .card.tile.text-center {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.85rem; text-align: left;
 }
-html[data-view="list"] .card.tile.text-center > .arabic { margin-left: auto; }
-html[data-view="list"] .card.tile.text-center > .badge { margin-top: 0; }
+/* Naam aur Urdu baayen, hadith count saath, Arabic naam daayen */
+html[data-view="list"] .card.tile.text-center > .urdu { order: 1; }
+html[data-view="list"] .card.tile.text-center > .badge { order: 2; margin-top: 0; }
+html[data-view="list"] .card.tile.text-center > .arabic { order: 3; margin-left: auto; }
 
 /* Names list: number, Arabic, roman, Urdu, English aik row me */
 html[data-view="list"] .card.name-tile { flex-direction: row; align-items: center; text-align: left; gap: 0.5rem; }
 html[data-view="list"] .card.name-tile > .name-body {
   flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.7rem; text-align: left;
 }
+/* Number baayen, Arabic naam daayen, baqi details darmiyan me */
+html[data-view="list"] .card.name-tile .badge { order: 0; }
+html[data-view="list"] .card.name-tile .roman { order: 1; }
+html[data-view="list"] .card.name-tile .urdu { order: 2; }
+html[data-view="list"] .card.name-tile .english { order: 3; }
+html[data-view="list"] .card.name-tile .arabic { order: 4; margin-left: auto; }
 
 /* Urdu / English toggle */
 html[data-lang="ur"] .lang-en,
