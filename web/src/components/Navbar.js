@@ -27,7 +27,10 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-20 border-b border-[var(--line)] bg-[var(--bg)]/95 backdrop-blur">
       <div className="mx-auto flex max-w-[68rem] flex-wrap items-center justify-between gap-2 px-4 py-3">
-        <Link href="/" onClick={close} className="text-xl font-bold text-[var(--gold)]">DeenHub</Link>
+        <Link href="/" onClick={close} className="flex items-center gap-2 text-xl font-bold text-[var(--gold)]">
+          <img src="/logo.png" alt="" width={32} height={32} className="h-8 w-8" />
+          DeenHub
+        </Link>
 
         <button type="button" className="btn btn-sm lg:hidden" onClick={() => setOpen(!open)} aria-expanded={open}>
           {open ? "Close" : "Menu"}

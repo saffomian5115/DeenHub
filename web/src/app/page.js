@@ -12,7 +12,10 @@ export default function HomePage() {
     <>
       <section className="py-8 text-center">
         <p className="arabic !text-center">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
-        <h1 className="page-title mt-2">DeenHub</h1>
+        <h1 className="page-title mt-2 flex items-center justify-center gap-3">
+          <img src="/logo.png" alt="" width={56} height={56} className="h-14 w-14" />
+          DeenHub
+        </h1>
         <p className="page-sub">The Quran, Hadith and the Names of Allah in one place.</p>
         <form action="/search" className="mx-auto flex max-w-xl gap-2">
           <input className="input" type="search" name="q" required placeholder="Search in Arabic, Urdu or English" aria-label="Search" />

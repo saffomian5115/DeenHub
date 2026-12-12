@@ -8,6 +8,7 @@ export const fail = (error, status = 400) => NextResponse.json({ error }, { stat
 export async function adminOrError() {
   const user = await getUser();
   if (!user) return { error: fail("Login required.", 401) };
+  if (user.blocked) return { error: fail("Account blocked.", 403) };
   if (user.role !== "admin") return { error: fail("Admin only.", 403) };
   return { user };
 }

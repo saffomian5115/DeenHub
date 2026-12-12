@@ -22,6 +22,7 @@ async function readItem(request) {
 export async function GET() {
   const user = await getUser();
   if (!user) return fail("Login required.", 401);
+  if (user.blocked) return fail("Account blocked.", 403);
 
   const bookmarks = await Bookmark.find({ userId: user.id }).sort({ createdAt: -1 }).select("-_id type key createdAt").lean();
   return NextResponse.json({ bookmarks });
@@ -30,6 +31,7 @@ export async function GET() {
 export async function POST(request) {
   const user = await getUser();
   if (!user) return fail("Login required.", 401);
+  if (user.blocked) return fail("Account blocked.", 403);
 
   const item = await readItem(request);
   if (!item) return fail("Invalid bookmark.", 400);
@@ -43,6 +45,7 @@ export async function POST(request) {
 export async function DELETE(request) {
   const user = await getUser();
   if (!user) return fail("Login required.", 401);
+  if (user.blocked) return fail("Account blocked.", 403);
 
   const item = await readItem(request);
   if (!item) return fail("Invalid bookmark.", 400);

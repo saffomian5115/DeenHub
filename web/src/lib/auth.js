@@ -23,6 +23,8 @@ export const authOptions = {
         await connectDB();
         const user = await User.findOne({ email }).select("+passwordHash");
         if (!user || !(await bcrypt.compare(password, user.passwordHash))) return null;
+        // Blocked account: login page is error message is code se pehchanti hai
+        if (user.blocked) throw new Error("ACCOUNT_BLOCKED");
 
         return { id: user._id.toString(), name: user.name, email: user.email, role: user.role };
       },
@@ -53,7 +55,24 @@ export async function getUser() {
   const user = await User.findById(session.user.id).lean();
   if (!user) return null;
 
-  return { id: user._id.toString(), name: user.name, email: user.email, role: user.role };
+  return { id: user._id.toString(), name: user.name, email: user.email, role: user.role, blocked: !!user.blocked };
+}
+
+/**
+ * Root layout ka gate: blocked user ko poori site se rok deta hai (purane session wale bhi).
+ * DB na chale to site band na ho, is liye error par null.
+ */
+export async function getBlockedUser() {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) return null;
+
+    await connectDB();
+    const user = await User.findById(session.user.id).select("email blocked").lean();
+    return user?.blocked ? { email: user.email } : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Pages ke liye: login na ho to /login pe bhej do. */

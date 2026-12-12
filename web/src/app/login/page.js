@@ -40,9 +40,11 @@ function LoginForm() {
     }
     setBusy(false);
     setError(
-      result?.error === "CredentialsSignin"
-        ? "Invalid email or password."
-        : "Login failed. Check that MongoDB is running."
+      result?.error === "ACCOUNT_BLOCKED"
+        ? "This account has been blocked by an admin. Contact the admin if you think this is a mistake."
+        : result?.error === "CredentialsSignin"
+          ? "Invalid email or password."
+          : "Login failed. Check that MongoDB is running."
     );
   }
 
