@@ -75,6 +75,7 @@ Cards `highlight` prop Phase 3 se hi lenge, isliye dobara nahi khulenge.
 - `src/app/admin/layout.js` (admin check), `page.js` (dashboard)
 - `src/app/admin/users/page.js`, `names/page.js`, `ayahs/page.js`, `hadith/page.js`
 - `src/components/admin/ContentEditor.js`
+- `src/lib/adminApi.js` (admin API routes ke common helpers)
 - `src/app/api/admin/names/route.js`, `ayahs/route.js`, `hadith/route.js`
 
 ## Phase 11: Testing
