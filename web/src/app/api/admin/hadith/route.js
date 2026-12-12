@@ -3,6 +3,7 @@ import { adminOrError, cleanHadithNumber, cleanInt, cleanText, fail, readJson } 
 import { getBook } from "@/lib/books";
 import { hadithKey } from "@/lib/keys";
 import { buildSearch } from "@/lib/normalize";
+import { scriptProblem } from "@/lib/script";
 import Hadith from "@/models/Hadith";
 import Chapter from "@/models/Chapter";
 import Book from "@/models/Book";
@@ -15,6 +16,8 @@ function readTexts(body) {
   for (const field of TEXTS) {
     const value = cleanText(body[field]);
     if (value === null) return { error: `${field} must be text (up to 20000 characters).` };
+    const wrong = value === undefined ? null : scriptProblem(field, value);
+    if (wrong) return { error: wrong };
     if (value !== undefined) values[field] = value;
   }
   return { values };

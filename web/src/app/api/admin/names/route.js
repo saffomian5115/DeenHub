@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { adminOrError, cleanInt, cleanText, fail, readJson } from "@/lib/adminApi";
 import { buildSearch } from "@/lib/normalize";
+import { scriptProblem } from "@/lib/script";
 import { nameKey } from "@/lib/keys";
 import Name from "@/models/Name";
 import Bookmark from "@/models/Bookmark";
@@ -13,6 +14,8 @@ function readFields(body, { required }) {
   for (const field of FIELDS) {
     const value = cleanText(body[field], 300);
     if (value === null) return { error: `${field} is not valid (text, up to 300 characters).` };
+    const wrong = value === undefined ? null : scriptProblem(field, value);
+    if (wrong) return { error: wrong };
     if (value !== undefined) values[field] = value;
   }
   if (required && (!values.arabic || !values.roman)) return { error: "Arabic and Roman name are required." };

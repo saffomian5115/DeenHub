@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BOOKS } from "@/lib/books";
+import { FIELD_SCRIPT, allowedChar, scriptProblem } from "@/lib/script";
 
 /*
   Admin ke teeno edit forms aik hi component me.
@@ -70,7 +71,31 @@ export default function ContentEditor({ kind, mode = "edit", item = {} }) {
   const config = KINDS[kind];
   const creating = mode === "create";
   const [message, setMessage] = useState(null); // { type: "success" | "error", text }
+  const [blocked, setBlocked] = useState(null); // { key, text } jab ghalat language type ho
   const [busy, setBusy] = useState(false);
+
+  // Sirf usi field ki language type hone do: ghalat script ke characters foran hata do.
+  function guardScript(event) {
+    const el = event.currentTarget;
+    const field = el.name;
+    const script = FIELD_SCRIPT[field];
+    if (!script) return; // number / book waghera
+    const value = el.value;
+    let clean = "";
+    let bad = "";
+    for (const ch of value) {
+      if (allowedChar(ch, script)) clean += ch;
+      else bad += ch;
+    }
+    if (!bad) {
+      if (blocked?.key === field) setBlocked(null);
+      return;
+    }
+    const caret = Math.max(0, (el.selectionStart ?? clean.length) - (value.length - clean.length));
+    el.value = clean;
+    el.setSelectionRange(caret, caret);
+    setBlocked({ key: field, text: scriptProblem(field, bad) });
+  }
 
   const shown = config.fields.filter((f) => creating || !f.createOnly);
 
@@ -114,6 +139,9 @@ export default function ContentEditor({ kind, mode = "edit", item = {} }) {
         const id = `${kind}-${f.key}`;
         const value = item[f.key] ?? "";
         const common = { id, name: f.key, className: `input ${f.rtl ?? ""}`, dir: f.rtl ? "rtl" : "ltr", defaultValue: value };
+        const warn = blocked?.key === f.key && (
+          <p className="alert alert-error mt-2" role="alert">{blocked.text}</p>
+        );
 
         return (
           <div key={f.key}>
@@ -123,10 +151,11 @@ export default function ContentEditor({ kind, mode = "edit", item = {} }) {
                 {BOOKS.map((b) => <option key={b.slug} value={b.slug}>{b.name}</option>)}
               </select>
             ) : f.multiline ? (
-              <textarea {...common} readOnly={f.readOnly} rows={f.readOnly ? 3 : 5} maxLength={20000} />
+              <textarea {...common} readOnly={f.readOnly} rows={f.readOnly ? 3 : 5} maxLength={20000} onInput={guardScript} />
             ) : (
-              <input {...common} type={f.type === "number" ? "number" : "text"} min={f.type === "number" ? 0 : undefined} required={f.required || f.createOnly || f.key === "chapter"} maxLength={300} />
+              <input {...common} type={f.type === "number" ? "number" : "text"} min={f.type === "number" ? 0 : undefined} required={f.required || f.createOnly || f.key === "chapter"} maxLength={300} onInput={guardScript} />
             )}
+            {warn}
           </div>
         );
       })}

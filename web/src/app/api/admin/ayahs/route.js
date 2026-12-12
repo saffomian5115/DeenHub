@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { adminOrError, cleanInt, cleanText, fail, readJson } from "@/lib/adminApi";
 import { buildSearch } from "@/lib/normalize";
+import { scriptProblem } from "@/lib/script";
 import Ayah from "@/models/Ayah";
 
 // Quran ka Arabic text yahan se kabhi nahi badalta: sirf Urdu aur English tarjuma.
@@ -16,6 +17,8 @@ export async function PUT(request) {
   const urdu = cleanText(body.urdu);
   const english = cleanText(body.english);
   if (urdu === null || english === null) return fail("Translation must be text (up to 20000 characters).");
+  const wrong = (urdu && scriptProblem("urdu", urdu)) || (english && scriptProblem("english", english));
+  if (wrong) return fail(wrong);
 
   const current = await Ayah.findOne({ surah, ayah }).lean();
   if (!current) return fail("Ayah not found.", 404);
