@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import NameCard from "./cards/NameCard";
+import ViewToggle from "./ViewToggle";
 
 const hasAudio = (name) => typeof name?.audioStart === "number" && typeof name?.audioEnd === "number";
 
@@ -193,13 +194,17 @@ export default function NamesPlayer({ names }) {
           Volume
           <input type="range" min="0" max="1" step="0.05" defaultValue="0.8" onChange={(e) => (audioRef.current.volume = Number(e.target.value))} />
         </label>
-        <p className="muted mt-2 text-center text-xs">Keyboard: ← → to change name, Space to play or pause</p>
 
         <audio ref={audioRef} src="/audio.mp3" preload="auto" onError={() => (broken.current = true)} />
       </section>
 
-      <h2 className="mb-3 mt-10 text-xl font-semibold text-[var(--gold)]">All Names</h2>
-      <p className="muted mb-4 text-sm">Click a name to hear it.</p>
+      <div className="mb-4 mt-10 flex items-end justify-between gap-3">
+        <div>
+          <h2 className="mb-1 text-xl font-semibold text-[var(--gold)]">All Names</h2>
+          <p className="muted text-sm">Click a name to hear it.</p>
+        </div>
+        <ViewToggle />
+      </div>
       <div className="grid-cards">
         {names.map((n, i) => (
           <NameCard key={n.number} name={n} active={i === index} onSelect={playOne} />

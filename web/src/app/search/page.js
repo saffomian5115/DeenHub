@@ -91,13 +91,7 @@ export default async function SearchPage({ searchParams }) {
         <>
           <p className="muted mb-4 text-sm">{total} result{total === 1 ? "" : "s"} for “{q}” · {result.ms} ms</p>
 
-          {result.ai === "used" && (
-            <p className="muted mb-4 text-sm">
-              {result.terms.length > 0 && <>AI ne in lafzon se dhoonda: {result.terms.join("، ")}. </>}
-              {result.loose && "Sab baatein aik saath nahi milin, is liye milte julte results hain. "}
-              AI sirf dhoondne me madad karta hai, fatwa ya tafseer nahi deta.
-            </p>
-          )}
+          {result.loose && <p className="muted mb-4 text-sm">Sab baatein aik saath nahi milin, is liye milte julte results hain.</p>}
           {result.ai === "failed" && <p className="muted mb-4 text-sm">AI search abhi available nahi, is liye simple search ke results hain.</p>}
           {result.ai === "off_topic" && <p className="empty">Ye sawal is app ke mawad se mutaliq nahi lagta. Zaroorat ho to “Simple search” chun kar dobara dhoondein.</p>}
           {result.surah && (
