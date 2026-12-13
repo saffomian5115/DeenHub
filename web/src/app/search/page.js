@@ -24,15 +24,17 @@ export default async function SearchPage({ searchParams }) {
   const book = BOOKS.some((b) => b.slug === one(params.book)) ? one(params.book) : "";
   const requestedPage = Math.max(1, parseInt(one(params.page), 10) || 1);
 
+  const ai = one(params.ai) !== "0";
+
   let result = null;
   let failed = false;
   if (q) {
     try {
-      result = await runSearch({ q, type, book, page: requestedPage });
+      result = await runSearch({ q, type, book, ai, page: requestedPage });
       // Page number hadd se bahar ho (URL haath se badla) to aakhri page dikhao
-      const only = type === "all" ? null : result.sections[type];
+      const only = result.type === "all" ? null : result.sections[result.type];
       const last = only ? Math.max(1, Math.ceil(only.total / result.limit)) : 1;
-      if (only && requestedPage > last) result = await runSearch({ q, type, book, page: last });
+      if (only && requestedPage > last) result = await runSearch({ q, type, book, ai, page: last });
     } catch (error) {
       console.error("Search fail:", error);
       failed = true;
@@ -46,11 +48,14 @@ export default async function SearchPage({ searchParams }) {
     { key: "names", title: "99 Names", data: sections.names },
   ].filter((p) => p.data);
   const total = parts.reduce((sum, p) => sum + p.data.total, 0) + (exact ? 1 : 0);
-  const single = type !== "all" ? parts[0] : null;
+  const kind = result?.type ?? type;
+  const single = kind !== "all" ? parts[0] : null;
   const totalPages = single ? Math.max(1, Math.ceil(single.data.total / result.limit)) : 1;
   const page = Math.min(requestedPage, totalPages);
-  const highlight = result?.parsed.ref ? "" : q;
-  const href = (key) => `/search?${new URLSearchParams({ q, type: key, ...(key === "hadith" && book ? { book } : {}) })}`;
+  const highlight = result?.parsed.ref ? "" : result?.terms.length ? result.terms : q;
+  const activeBook = result?.book ?? book;
+  const aiParam = ai ? {} : { ai: "0" };
+  const href = (key) => `/search?${new URLSearchParams({ q, type: key, ...(key === "hadith" && activeBook ? { book: activeBook } : {}), ...aiParam })}`;
 
   const renderItems = (key, data) => {
     if (key === "quran") return data.items.map((a) => <AyahCard key={`${a.surah}:${a.ayah}`} ayah={a} surahName={data.surahNames.get(a.surah)} highlight={highlight} showLink />);
@@ -61,10 +66,10 @@ export default async function SearchPage({ searchParams }) {
   return (
     <>
       <h1 className="page-title">Search</h1>
-      <p className="page-sub">Search the Quran, Hadith and the 99 Names in Arabic, Urdu or English</p>
+      <p className="page-sub">Search the Quran, Hadith and the 99 Names in Roman Urdu, Urdu, English or Arabic</p>
 
       <form action="/search" className="card mb-6 flex flex-wrap items-center gap-2">
-        <input className="input !w-auto min-w-48 flex-1" type="search" name="q" defaultValue={q} placeholder="e.g. patience, صبر, 2:255, bukhari 1" aria-label="Search" required maxLength={100} />
+        <input className="input !w-auto min-w-48 flex-1" type="search" name="q" defaultValue={q} placeholder="e.g. pareshani me kya parhun, صبر, 2:255" aria-label="Search" required maxLength={100} />
         <select className="input !w-auto" name="type" defaultValue={type} aria-label="Search in">
           {TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
         </select>
@@ -72,15 +77,32 @@ export default async function SearchPage({ searchParams }) {
           <option value="">All Hadith books</option>
           {BOOKS.map((b) => <option key={b.slug} value={b.slug}>{b.name}</option>)}
         </select>
+        <select className="input !w-auto" name="ai" defaultValue={ai ? "1" : "0"} aria-label="Search mode">
+          <option value="1">AI search</option>
+          <option value="0">Simple search</option>
+        </select>
         <button className="btn btn-primary" type="submit">Search</button>
       </form>
 
-      {!q && <p className="empty">Type a word to search. You can also type a reference like 2:255 or bukhari 1.</p>}
+      {!q && <p className="empty">Type a word or a question, for example “maa baap ke huqooq”. You can also type a reference like 2:255 or bukhari 1.</p>}
       {failed && <p className="alert alert-error">Search failed. Check that MongoDB is running.</p>}
 
       {result && (
         <>
           <p className="muted mb-4 text-sm">{total} result{total === 1 ? "" : "s"} for “{q}” · {result.ms} ms</p>
+
+          {result.ai === "used" && (
+            <p className="muted mb-4 text-sm">
+              {result.terms.length > 0 && <>AI ne in lafzon se dhoonda: {result.terms.join("، ")}. </>}
+              {result.loose && "Sab baatein aik saath nahi milin, is liye milte julte results hain. "}
+              AI sirf dhoondne me madad karta hai, fatwa ya tafseer nahi deta.
+            </p>
+          )}
+          {result.ai === "failed" && <p className="muted mb-4 text-sm">AI search abhi available nahi, is liye simple search ke results hain.</p>}
+          {result.ai === "off_topic" && <p className="empty">Ye sawal is app ke mawad se mutaliq nahi lagta. Zaroorat ho to “Simple search” chun kar dobara dhoondein.</p>}
+          {result.surah && (
+            <p className="mb-4"><Link href={`/quran/${result.surah.number}`} className="btn btn-sm">Surah {result.surah.nameEnglish} kholein</Link></p>
+          )}
 
           {exact && (
             <section className="mb-8">
@@ -103,9 +125,9 @@ export default async function SearchPage({ searchParams }) {
             )
           ))}
 
-          {total === 0 && !failed && <p className="empty">No results found. Try another word or spelling.</p>}
+          {total === 0 && !failed && !result.surah && result.ai !== "off_topic" && <p className="empty">No results found. Try another word or spelling.</p>}
 
-          {single && <Pagination page={page} totalPages={totalPages} basePath="/search" params={{ q, type, book: type === "hadith" ? book : "" }} />}
+          {single && <Pagination page={page} totalPages={totalPages} basePath="/search" params={{ q, type: kind, book: kind === "hadith" ? activeBook : "", ...aiParam }} />}
         </>
       )}
     </>

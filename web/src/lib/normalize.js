@@ -52,20 +52,27 @@ export function escapeRegex(text = "") {
   return String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** Asal (harakat wale) text me query dhoondne wala regex. Query khali ho to null. */
-export function highlightRegex(query = "") {
-  const words = normalizeQuery(query).split(" ").filter(Boolean);
-  if (!words.length) return null;
+function wordsPattern(text) {
+  const words = normalizeQuery(text).split(" ").filter(Boolean);
+  if (!words.length) return "";
 
-  const arabic = isArabicScript(query);
-  const filler = arabic ? `[${MARKS}]*` : `[${APOSTROPHES}]*`;
+  const filler = isArabicScript(text) ? `[${MARKS}]*` : `[${APOSTROPHES}]*`;
   const letter = (ch) => {
     const group = VARIANTS.find((g) => g[0] === ch);
     return group ? `[${group}]` : escapeRegex(ch);
   };
-  const pattern = words
-    .map((word) => [...word].map(letter).join(filler) + filler)
-    .join("[^\\p{L}\\p{N}]+");
+  return words.map((word) => [...word].map(letter).join(filler) + filler).join("[^\\p{L}\\p{N}]+");
+}
 
-  return new RegExp(`(${pattern})`, "giu");
+/**
+ * Asal (harakat wale) text me query dhoondne wala regex. Query khali ho to null.
+ * Array do (AI search ke lafz) to koi bhi lafz highlight hota hai, sirf lafz ke shuru se.
+ */
+export function highlightRegex(query = "") {
+  if (Array.isArray(query)) {
+    const patterns = query.map(wordsPattern).filter(Boolean);
+    return patterns.length ? new RegExp(`(?<![\\p{L}\\p{M}])(${patterns.join("|")})`, "giu") : null;
+  }
+  const pattern = wordsPattern(query);
+  return pattern ? new RegExp(`(${pattern})`, "giu") : null;
 }

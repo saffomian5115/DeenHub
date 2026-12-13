@@ -1,6 +1,6 @@
 import { highlightRegex } from "@/lib/normalize";
 
-/** Text me search wala lafz <mark> karta hai. query khali ho to text waisa hi. */
+/** Text me search wala lafz <mark> karta hai. query string ya lafzon ki list; khali ho to text waisa hi. */
 export default function Highlight({ text = "", query = "" }) {
   const regex = query ? highlightRegex(query) : null;
   if (!regex) return text;
