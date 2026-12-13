@@ -1,478 +1,454 @@
 # DeenHub
 
-**Quran, Hadith aur Allah ke 99 Naam — aik jagah, aik search, aik saaf interface mein.**
+**Quran, Hadith aur Allah ke 99 Naam: aik jagah, aik search, aik saaf interface mein.**
 
-DeenHub aik web app hai jo laptop par chalta hai. Is mein Quran (Arabic + Urdu + English), 5 mashhoor Hadith books, aur 99 Names with audio hain. Sath mein unified search, login/register, bookmarks, feedback aur admin panel bhi hai. Poora app **internet ke baghair** chalta hai — fonts aur audio local hain, data pehli baar load hone ke baad apke laptop mein MongoDB ke andar rehta hai.
+DeenHub aik web app hai jo aap ke apne computer par chalta hai. Is mein Quran (Arabic, Urdu, English), 5 Hadith books, audio ke saath 99 Names, AI-powered search, bookmarks, feedback aur admin panel hai. Data aap ke computer ke MongoDB mein rehta hai.
 
-> Ye README new user ke liye bhi hai aur developer ke liye bhi. Upar se neechay parho: pehle app kya karta hai, phir isay kese chalana hai (step-by-step), phir user manual, phir file structure aur technical details.
+Ye BSIT Final Year Project hai (Sarfraz).
 
----
+> **Naye user ho?** Seedha [Setup Guide](#setup-guide) par jao aur steps tarteeb se follow karo. Coding aana zaroori nahi.
 
 ## Table of Contents
 
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Prerequisites (pehle se kya chahiye)](#prerequisites-pehle-se-kya-chahiye)
-- [Quick Start — 5 minute mein app chalao](#quick-start--5-minute-mein-app-chalao)
-- [Windows Auto-Run (.bat)](#windows-auto-run-bat)
-- [Manual Setup — step by step](#manual-setup--step-by-step)
-- [Environment Variables (.env.local)](#environment-variables-envlocal)
-- [Data Seed Scripts](#data-seed-scripts)
-- [User Manual](#user-manual)
-  - [Guest (baghair login)](#guest-baghair-login)
-  - [Registered User](#registered-user)
-  - [Admin](#admin)
-- [Routes ki List](#routes-ki-list)
-- [File Structure](#file-structure)
-- [Database (Models)](#database-models)
-- [Available Commands](#available-commands)
-- [Testing](#testing)
-- [Backup aur Restore](#backup-aur-restore)
-- [Troubleshooting (masle aur unke hal)](#troubleshooting-masle-aur-unke-hal)
-- [Data Sources aur Limitations](#data-sources-aur-limitations)
-- [Docs Folder](#docs-folder)
-- [Project kain? (BSIT FYP)](#project-kain-bsit-fyp)
+1. [Features](#features)
+2. [Tech Stack](#tech-stack)
+3. [Pre-requisites](#pre-requisites)
+4. [Setup Guide](#setup-guide)
+5. [Rozana App Chalana](#rozana-app-chalana)
+6. [AI Search Setup (optional)](#ai-search-setup-optional)
+7. [User Manual](#user-manual)
+8. [File Structure](#file-structure)
+9. [Developer Reference](#developer-reference)
+10. [Backup aur Restore](#backup-aur-restore)
+11. [Troubleshooting](#troubleshooting)
+12. [Data Sources aur Limitations](#data-sources-aur-limitations)
 
 ---
 
 ## Features
 
 | Feature | Detail |
-|---------|--------|
-| **Quran** | 114 Surahs, 6,236 Ayahs. Har ayah Arabic (Uthmani script) + Urdu (Fateh Muhammad Jalandhari) + English (Saheeh International). |
-| **Surah reader** | Ayah jump (number likho, seedha wahan), font size bara/chota (yaad rehta hai), language toggle (Urdu / English / dono). |
-| **Hadith** | 5 books — Sahih al-Bukhari, Sahih Muslim, Sunan Abu Dawud, Jami at-Tirmidhi, Sunan an-Nasai. Kul ~29,011 hadith. Book → chapter → hadith (20 per page), ya hadith number daal kar seedha jump. |
-| **99 Names** | Har naam: Arabic, Roman, Urdu aur English meaning. Ek hi audio file se naam-ba-naam play (har naam ke audio timestamps), poori list play, pause/resume, click karne se sirf wahi naam, keyboard arrows se agla/pichla naam. |
-| **Unified Search** | Arabic (bina harakat/zer-zabar ke bhi), Urdu ya English likho — Quran, Hadith aur Names teeno mein results, matching lafz **highlight**. Reference bhi chalta hai: `2:255`, `bukhari 1`. |
-| **Auth** | Register / Login (email + password, bcrypt hashing, NextAuth JWT session). Do roles: `user` aur `admin`. |
-| **Bookmarks** | Har ayah, hadith aur naam par bookmark. Login ke baad saved items `/bookmarks` par aik jagah. |
-| **Feedback** | Login user complaint / problem / suggestion bhej sakta hai. Admin panel mein read aur resolve. |
-| **Admin Panel** | Dashboard counts, users manage (block/unblock/delete), Names add/edit/delete, Ayah translations edit (Arabic read-only), Hadith add/edit/delete. Badlao foran public pages aur search mein nazar aata hai. |
-| **Blocked users** | Admin kisi user ko block kare to wo poori site se ruk jata hai (purane session bhi) — "account blocked" notice dikhta hai. |
-| **Offline-ready** | Fonts npm se local, audio local file. Demo internet band karke chal sakta hai. |
-
-Pagination, grid/list view toggle, RTL (right-to-left) Arabic/Urdu text, mobile-friendly layout — ye sab default hai.
+|---|---|
+| **Quran** | 114 Surahs, 6,236 Ayahs: Arabic (Uthmani), Urdu (Fateh Muhammad Jalandhari), English (Saheeh International) |
+| **Hadith** | Sahih al-Bukhari, Sahih Muslim, Sunan Abu Dawud, Jami at-Tirmidhi, Sunan an-Nasai (taqreeban 29,000 hadith) |
+| **99 Names** | Arabic, Roman, Urdu aur English meaning, audio player ke saath |
+| **AI Search** | Roman Urdu, Urdu, English ya Arabic mein sawal likho (Google Gemini). AI sirf search ke lafz samajhta hai, dikhaya jane wala har text database se aata hai |
+| **Simple Search** | AI ke baghair lafz aur reference search (`2:255`, `bukhari 1`) |
+| **Accounts** | Register, login, do roles (`user`, `admin`) |
+| **Bookmarks** | Ayah, hadith aur naam save karo |
+| **Feedback** | User complaint ya suggestion bheje, admin panel mein dekhe |
+| **Admin Panel** | Dashboard, users (block/delete), content edit, feedback |
 
 ## Tech Stack
 
 | Layer | Technology |
-|-------|-----------|
-| Framework | **Next.js 16** (App Router) + **React 19** |
-| Styling | **Tailwind CSS 4** (`@tailwindcss/postcss`), custom theme in `globals.css` |
-| Database | **MongoDB** (local) + **Mongoose 9** |
-| Auth | **NextAuth 4** (Credentials + JWT), **bcryptjs** |
-| Fonts (local) | Amiri (Arabic), Noto Nastaliq Urdu, Cormorant Garamond |
-| Language | JavaScript (ESM, `"type": "module"`) |
-| Testing | **Vitest** (37 tests) |
+|---|---|
+| Framework | Next.js 16 (App Router), React 19 |
+| Styling | Tailwind CSS 4 |
+| Database | MongoDB (local), Mongoose 9 |
+| Auth | NextAuth 4, bcryptjs |
+| AI | Google Gemini API (optional) |
+| Testing | Vitest |
 
-## Prerequisites (pehle se kya chahiye)
+---
 
-Ye cheezein ek baar install karni hai. Internet sirf is step aur pehli baar data load karne ke liye chahiye.
+## Pre-requisites
 
-| Cheez | Version | Kyun chahiye | Check kese karein |
-|-------|---------|--------------|-------------------|
-| **Node.js LTS** | v20.19 ya zyada (v22 / v24 bhi theek) | Next.js app chalane ke liye | Terminal mein `node -v` |
-| **npm** | Node ke sath aata hai | Packages install karne ke liye | `npm -v` |
-| **MongoDB Community Server** | koi bhi recent | App ka data yahan rehta hai | Service chal rahi ho: `mongodb://127.0.0.1:27017` |
-| **MongoDB Compass** (optional) | — | Data dekhne ke liye GUI | Compass se connect ho jana chahiye |
-| **MongoDB Database Tools** (backup ke liye) | — | `mongodump` / `mongorestore` | `mongodump --version` |
+Ye cheezein computer par pehle install honi chahiye:
 
-**Windows par MongoDB install karte waqt:** installer mein **"Install MongoDB as a Windows Service"** tick rakho aur service autostart rakho. Phir app hamesha isay dhoond lega.
+| Software | Zaroori? | Kahan se | Check |
+|---|---|---|---|
+| **Node.js** (LTS 22.12 ya zyada recommended; app 20.19+ par, `npm test` 22.12+ par) | Haan | https://nodejs.org | `node -v` |
+| **MongoDB Community Server** | Haan | https://www.mongodb.com/try/download/community | Compass se connect karke |
+| **MongoDB Compass** | Optional | MongoDB installer ke saath | Data dekhne ka GUI |
+| **Git** | Optional | https://git-scm.com | `git --version` |
+| **MongoDB Database Tools** | Sirf backup ke liye | https://www.mongodb.com/try/download/database-tools | `mongodump --version` |
+| **Gemini API key** | Sirf AI search ke liye | https://aistudio.google.com/apikey | - |
 
-**MongoDB service manually start karna ho** to: `Win + R` → `services.msc` → **MongoDB Server** → Start. Ya terminal mein:
+**Internet kab chahiye?** Installation, `npm install`, pehli baar data load karne aur AI search ke liye. Baaki app (parhna, audio, simple search) offline chalti hai.
 
-```powershell
-net start MongoDB
+---
+
+## Setup Guide
+
+Commands Windows ke hisab se hain. Mac/Linux mein jahan farq hai wahan likha hai.
+
+### Step 1: Node.js install karo
+
+Website se LTS version download karke install karo, phir **naya** terminal (Command Prompt / PowerShell / VS Code terminal) khol kar check karo:
+
+```bash
+node -v
+npm -v
 ```
 
-Agar MongoDB nahi chalta, to site khali/error ayegi — pehla check hamesha yehi hai (dekho [Troubleshooting](#troubleshooting-masle-aur-unke-hal)).
+Dono version number dikhayen to theek hai.
 
-## Quick Start — 5 minute mein app chalao
+### Step 2: MongoDB install karo
 
-Agar upar wali cheezein pehle se install hain, to sirf ye karo. Terminal kholo, repo ke `web/` folder mein jao:
+1. MongoDB Community Server install karo.
+2. Installer mein **"Install MongoDB as a Service"** tick rehne do.
+3. MongoDB Compass khol kar `mongodb://127.0.0.1:27017` par **Connect** karo. Connect ho jaye to MongoDB chal raha hai.
+
+Database khud banana nahi padta, app `deenhub` naam ka database khud bana leti hai.
+
+### Step 3: Project download karo
+
+Git se:
+
+```bash
+git clone https://github.com/saffomian5115/DeenHub.git
+cd DeenHub
+```
+
+Ya GitHub page par **Code → Download ZIP** karke extract karo.
+
+### Step 4: Packages install karo
+
+Saari npm commands `web` folder ke andar se chalti hain:
 
 ```bash
 cd web
 npm install
+```
+
+### Step 5: Environment file banao
+
+```bash
 copy .env.example .env.local
 ```
 
-Phir `.env.local` kholo, `NEXTAUTH_SECRET` ki jagah **32+ characters ki random string** likh do (template mein placeholder hai — usi ko rehne mat dena). Baqi do lines waise hi rehne do.
+(Mac/Linux: `cp .env.example .env.local`)
 
-Ab data pehli baar load karo (internet chahiye, ~90 MB hadith data download hota hai):
+`web/.env.local` ko VS Code ya Notepad mein kholo:
+
+```env
+MONGODB_URI=mongodb://127.0.0.1:27017/deenhub
+NEXTAUTH_URL=http://localhost:3000
+NEXTAUTH_SECRET=yahan-32-ya-zyada-random-characters-likho
+GEMINI_API_KEY=
+```
+
+> Template mein `GEMINI_API_KEY=tumhari-key` likha hota hai. Key nahi hai to `tumhari-key` mita do.
+
+| Variable | Matlab |
+|---|---|
+| `MONGODB_URI` | Database ka address. Default hi rehne do |
+| `NEXTAUTH_URL` | App ka address. Port badlo to ye bhi badlo |
+| `NEXTAUTH_SECRET` | Login sessions ki secret key. **Template wali value zaroor badlo** |
+| `GEMINI_API_KEY` | AI search ki key. Nahi hai to khali chhor do |
+| `GEMINI_MODEL` | Optional. Default: `gemini-3.5-flash-lite` |
+
+Random secret is command se ban sakti hai:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+> `.env.local` mein aap ki private keys hain. Isay kisi ko mat bhejo aur GitHub par mat daalo (`.gitignore` isay pehle hi rokta hai).
+
+### Step 6: Data load karo (sirf pehli baar)
+
+MongoDB chal raha ho aur internet on ho:
 
 ```bash
 npm run seed:names
 npm run seed:quran
 npm run seed:hadith
-npm run admin     # admin account banata hai, email/password poochta hai
 ```
 
-Aur chala do:
+- Names aur Quran ka data project mein mojood hai, jaldi load ho jata hai.
+- Hadith taqreeban 90 MB download karta hai, is liye thoda waqt lagega.
+
+### Step 7: Admin account banao
+
+```bash
+npm run admin
+```
+
+Email, naam aur password (8 se 72 characters) poochega. Agar email pehle se registered hai to wahi account admin ban jayega.
+
+### Step 8: App chalao
 
 ```bash
 npm run build
 npm start
 ```
 
-Browser mein **http://localhost:3000** kholo. Bas, app chal gaya.
+Browser mein **http://localhost:3000** kholo. Setup mukammal.
 
-> **Shortcut:** Windows par sirf root folder mein `run-deenhub.bat` double-click karo — wo khud packages, build aur server sambhal kar browser khol dega. Detail neeche hai.
+### Setup check
 
-## Windows Auto-Run (.bat)
+- [ ] Quran page par 114 surahs dikhti hain
+- [ ] Hadith page par 5 books dikhti hain
+- [ ] 99 Names page par audio chalti hai
+- [ ] Admin account se login par navbar mein **Admin** link aata hai
 
-Repo ke root mein **`run-deenhub.bat`** hai. Is par double-click karte hi:
+---
 
-1. Node.js aur MongoDB check hota hai (na ho to saaf error message).
-2. `.env.local` na ho to `.env.example` se ban jata hai (aur secret ke liye yaad dilata hai).
-3. `node_modules` na ho to `npm install` khud ho jata hai.
-4. **Pehli baar:** production build (`npm run build`) chalti hai. Baad ki dafa `.next` build mojood ho to dobara build nahi hoti — seedha server start hota hai (tez).
-5. `npm start` server background mein chalti hai aur **browser automatic http://localhost:3000 khol deta hai**.
-6. Band karna ho to window mein koi bhi key dabao — server stop ho jayega.
+## Rozana App Chalana
 
-**Pehli baar chalane se pehle** ye ek baar manually kar lo (warna data khaali hoga): `seed:names`, `seed:quran`, `seed:hadith`, aur `npm run admin`. Warna bat khali database par khulegi aur pages khaali dikhenge.
+### Aasan tareeqa (Windows)
 
-**Notes:**
+Project ke main folder mein **`run-deenhub.bat`** par double-click karo. Ye:
 
-- Server window band hone se app band ho jata hai — ye normal hai.
-- Development ke liye (code badal kar foran dekhna ho) `npm run dev` use karo; `.bat` production mode ke liye hai (demo/viva ke liye behtar, tez).
-- Port 3000 busy ho to bat error dega. Us waqt: purana server band karo, ya `.env.local` mein `NEXTAUTH_URL` badal kar manual tareeqa (neeche Troubleshooting) use karo.
-- Agar build purani lage (code badla hai lekin UI purana), `.bat` ko dobara chalane se pehle `web/.next` folder delete kar do — agli dafa fresh build hoga.
+1. Node.js check karta hai aur MongoDB service start karne ki koshish karta hai
+2. `.env.local` na ho to bana deta hai
+3. Packages na hon to `npm install` chalata hai
+4. Build na ho to `npm run build` chalata hai
+5. Server start karke browser khol deta hai
 
-## Manual Setup — step by step
+Band karne ke liye us window mein **Ctrl + C** dabao.
 
-### Step 1: Node.js install karo
+> Bat file data load nahi karti aur admin nahi banati. Pehli baar Step 6 aur 7 khud karne hain.
 
-https://nodejs.org se LTS version download karke install karo. Terminal mein check karo:
-
-```bash
-node -v   # v20.19 se zyada hona chahiye
-npm -v
-```
-
-### Step 2: MongoDB install karo
-
-MongoDB Community Server install karo, installer mein **"Run as Windows Service"** tick rakho. **MongoDB Compass** bhi install karo taake data dekh sako. Compass mein `mongodb://127.0.0.1:27017` se connect karke check karo ke service chal rahi hai.
-
-Backup/restore ke liye **MongoDB Database Tools** bhi install karke PATH mein add karo (`mongodump`, `mongorestore`).
-
-### Step 3: Packages install karo
+### Terminal se
 
 ```bash
 cd web
-npm install
-```
-
-### Step 4: Environment file banao
-
-```bash
-copy .env.example .env.local   # Windows
-# Mac/Linux: cp .env.example .env.local
-```
-
-`.env.local` kholo aur `NEXTAUTH_SECRET` ki jagah 32+ characters ki random string likho. Detail: [Environment Variables](#environment-variables-envlocal).
-
-### Step 5: Data load karo (sirf pehli baar, internet chahiye)
-
-```bash
-npm run seed:names    # 99 Names
-npm run seed:quran    # 114 Surahs / 6,236 Ayahs
-npm run seed:hadith   # 5 books / ~29,011 Hadith (~90 MB download, phir offline cache)
-npm run admin         # admin account: email + password poochta hai
-```
-
-Data check (database ke baghair):
-```bash
-node scripts/seed-quran.mjs --check
-node scripts/seed-hadith.mjs --check
-```
-
-> ⚠️ **Warning:** seed scripts dobara chalane se admin panel mein ki gayi tabdeeliyan (edits) overwrite ho jayengi. Demo ke baad dobara seed mat chalao.
-
-### Step 6: App chalo
-
-```bash
-# Development (code change = foran reload)
-npm run dev
-
-# Production / Demo (tez, viva ke liye yehi use karo)
-npm run build
 npm start
 ```
 
-Browser: **http://localhost:3000**
+Code mein kaam kar rahe ho to `npm run dev` use karo (changes foran nazar aate hain).
 
-## Environment Variables (.env.local)
+> Code badalne ke baad `npm start` ya `.bat` use karne se pehle `npm run build` dobara chalao (ya `web/.next` folder delete karke `.bat` chalao).
 
-File `web/.env.local` mein hoti hai (git mein nahi jati — `.gitignore` mein hai). Template: `web/.env.example`.
+---
 
-| Variable | Matlab | Default / Example |
-|----------|--------|-------------------|
-| `MONGODB_URI` | MongoDB connection string | `mongodb://127.0.0.1:27017/deenhub` |
-| `NEXTAUTH_URL` | App ka URL (login redirect isi par banta hai) | `http://localhost:3000` |
-| `NEXTAUTH_SECRET` | Session/JWT sign karne ki secret key — **32+ random characters** | khud banao, kisi ko mat batao |
+## AI Search Setup (optional)
 
-Koi bhi badlo to server restart karo (`npm start` dobara). Port badlo to `NEXTAUTH_URL` bhi matching badlo.
+1. https://aistudio.google.com/apikey par Google account se login karke API key banao.
+2. `web/.env.local` mein likho: `GEMINI_API_KEY=apni-key`
+3. Server band karke dobara start karo.
 
-## Data Seed Scripts
+**Kaise kaam karta hai:**
 
-`web/scripts/` mein teen seed scripts aur ek admin script hai. Sab `node --env-file=.env.local` se chalte hain (variable `package.json` scripts mein set hai).
+- "pareshan hoon" jaisi query ko AI sabr, sukoon, tawakkul jaise search lafzon mein badalta hai.
+- Ayat ya hadith AI se **nahi** aati, sirf database se aati hai.
+- Key na ho to app normal lafz search use karti hai.
+- Internet na ho, key ghalat ho ya free limit khatam ho to "AI search abhi available nahi" ka note aata hai aur simple search ke results dikhte hain.
+- AI search mein aap ki likhi query Google ko jati hai. Ye nahi chahte to **Simple search** chuno.
 
-| Script | Command | Kya karta hai |
-|--------|---------|---------------|
-| Seed Names | `npm run seed:names` | `data/names.js` (99 naam, audio timestamps) database mein dalta hai |
-| Seed Quran | `npm run seed:quran` | Pehle `data/quran/*.json` cache (repo mein mojood) se, warna `quran-api` se. 114 surah / 6,236 ayah |
-| Seed Hadith | `npm run seed:hadith` | `fawazahmed0/hadith-api` se 5 books (Arabic/Urdu/English, chapters, grades) — ~90 MB, `node_modules/.cache/deenhub-hadith` mein cache. Baad mein offline bhi chalega |
-| Create Admin | `npm run admin` | Interactive: naam/email/password lekar admin user banata hai |
-
-Data ki saafai (kon se records khaali skipp hue, kis mein Urdu nahi hai waghera) `docs/DATA_VERIFICATION.md` mein table mein di hai.
+---
 
 ## User Manual
 
 ### Guest (baghair login)
 
-Login **kisi cheez ko dekhne ke liye zaroori nahi**. Sirf bookmark, feedback aur admin ke liye login chahiye.
+Parhne aur search ke liye login zaroori nahi.
 
-- **Home (`/`)** — Bismillah, search box, aur Quran / Hadith / 99 Names ke bade cards.
-- **Quran (`/quran`)** — 114 surahs ki list (naam Arabic + English, meaning, Makki/Madani, ayah count). Kisi surah par click karo to har ayah Arabic + Urdu + English mein dikhti hai.
-  - **Go to ayah:** number likho, seedha us ayah par jump.
-  - **Font size A− / A+**: Arabic text bara/chota; pasand browser mein yaad rehti hai.
-  - **Language toggle** (navbar): Urdu / English / dono ek sath.
-  - Grid/list view toggle bhi hai; pasand yaad rehti hai.
-- **Hadith (`/hadith`)** — 5 books (Arabic/Urdu naam, hadith count). Book kholo → chapters list → chapter kholo to **20 hadith per page** (pagination). Ya **"Hadith number"** mein number likh kar seedha us hadith par jao.
-  - Jis hadith ki Urdu translation dataset mein nahi, wahaan "translation not available" style mein Arabic/English dikhta hai (crash nahi hota).
-  - Kuch books mein grades (sahih/hasan waghera) bhi dikhte hain jahan dataset mein mojood hon.
-- **99 Names (`/names`)** — Har naam ka Arabic calligraphy style text, Roman, Urdu khatrab, English meaning.
-  - **Play** dabao to poori audio (3.9 MB `audio.mp3`) chalti hai aur current naam highlight hota hai.
-  - Kisi naam par click karo to sirf wahi naam audio ka uska hissa chalta hai.
-  - **Keyboard:** left/right arrows se agla/pichla naam.
-- **Search (`/search`)** — Arabic (zer-zabar ke baghair bhi likho to milta hai), Urdu ya English lafz likho. Results **Quran / Hadith / Names** sections mein aate hain, match hua lafz gold highlight.
-  - Type filter: All / Quran / Hadith / Names.
-  - Reference search: `2:255` (Surah 2, Ayah 255) ya `bukhari 1` (Bukhari, Hadith 1) seedha wahi kholega.
-- **Feedback (`/feedback`)** — login ke baad: type chuno (complaint/problem/suggestion/other), subject aur message likho, bhej do.
+**Upar ke menu (navbar) se:** Home, Quran, Hadith, 99 Names, Search, Bookmarks, Feedback aur Login. Translation language (Urdu + English / Urdu / English) bhi yahin se chunte hain.
+
+#### Quran parhna
+
+1. **Quran** kholo aur surah par click karo.
+2. **Go to ayah** mein number likh kar **Go** dabao.
+3. **A−** / **A+** se text size chhota ya bara karo.
+
+#### Hadith parhna
+
+1. **Hadith** kholo aur book chuno.
+2. Chapter kholo (aik page par 20 hadith).
+3. Ya **Go to Hadith number** mein number likh kar seedha jao.
+
+#### 99 Names
+
+| Kaam | Tareeqa |
+|---|---|
+| Sab naam silsile se sunna | **▶ Play** button ya keyboard **Space** |
+| Rokna | **❚❚ Pause** ya **Space** |
+| Agla / pichla naam | **›** **‹** buttons ya arrow keys |
+| Sirf aik naam sunna | Us naam ke card par click |
+| Awaaz | **Volume** slider |
+
+Lists wale pages par grid/list ka icon button bhi hai.
+
+#### Search
+
+1. **Search** kholo aur query likho.
+2. Chaho to type chuno: All, Quran, Hadith ya 99 Names.
+3. Hadith ke liye khaas book bhi chun sakte ho.
+4. **AI search** ya **Simple search** chuno, phir **Search** dabao.
+
+| Misaal | Kya milega |
+|---|---|
+| `pareshani me kya parhun` | Mutaliqa ayaat aur ahadith (AI search) |
+| `maa baap ke huqooq` | Waalidain ke baare mein results (AI search) |
+| `صبر` | Jin mein ye lafz hai |
+| `mercy` | English translation mein search |
+| `2:255` | Surah 2, Ayah 255 |
+| `bukhari 1` | Sahih al-Bukhari, Hadith 1 |
+
+"All" mein har section ke 5 results dikhte hain, baaqi ke liye **View all** dabao.
 
 ### Registered User
 
-- **Register (`/register`)** — naam, email, password. Wahi email dobara register karne par error: "already exists".
-- **Login (`/login`)** — email + password. Ghalat password par error; server band nahi hota.
-- **Bookmark** — Har ayah card, hadith card aur naam card par bookmark button hai. Login nahi to Likash page par bhej deta hai. Dobara dabane se bookmark hat jata hai.
-- **My Bookmarks (`/bookmarks`)** — teeno qisam ke saved items aik page par, wahan se bhi hata sakte ho. Bookmarks server (database) mein save hote hain — doosri machine/browser se bhi milenge.
-- **Logout** — navbar se ek click.
+| Kaam | Tareeqa |
+|---|---|
+| Account banana | **Login** → **Register**: naam, email, password (8+ characters) |
+| Bookmark karna | Kisi ayah, hadith ya naam par **☆ Bookmark** |
+| Bookmark hatana | **★ Saved** par dobara click |
+| Saved items dekhna | **Bookmarks** page |
+| Feedback bhejna | **Feedback**: type chuno, message likho, **Send to admin** |
+| Logout | Navbar mein **Logout** |
 
 ### Admin
 
-Admin account `npm run admin` se banta hai. Admin login ke baad navbar mein **Admin** link aata hai (`/admin`). Normal user admin pages nahi khol sakta (redirect `/`).
+Admin account se login karo, navbar mein **Admin** par click karo.
 
-| Page | Kya hota hai |
-|------|--------------|
-| **Dashboard** (`/admin`) | Counts: users, names, ayahs, hadith + hadith-per-book breakdown |
-| **Users** (`/admin/users`) | Sab users ki list (naam, email, role, status, join date). Khud ko chhor kar kisi ko **block / unblock / delete** karo. Blocked user poori site se ruk jata hai. Delete karne par uske bookmarks aur feedback bhi delete ho jate hain |
-| **Names** (`/admin/names`) | Naam add/edit/delete (Arabic, Roman, Urdu, English, audio timestamps). Script check hota hai: Arabic field mein Urdu letters, English mein Urdu letters nahi chalte |
-| **Ayahs** (`/admin/ayahs`) | Sirf Urdu/English **translations edit**. Arabic text read-only hai |
-| **Hadith** (`/admin/hadith`) | Hadith add/edit/delete (book, chapter, number, Arabic/Urdu/English) |
-| **Feedback** (`/admin/feedback`) | Users ke feedback messages; `new` → `resolved` mark karo |
+| Tab | Kya kar sakte ho |
+|---|---|
+| **Dashboard** | Users, bookmarks, content aur naye feedback ki ginti |
+| **Users** | Block, unblock ya delete karo (apne aap ko nahi). Delete karne par us user ke bookmarks aur feedback bhi mit jate hain |
+| **Feedback** | New / Resolved messages: resolve, reopen ya delete |
+| **Names** | Naam add, edit, delete |
+| **Quran translations** | Sirf Urdu/English translation edit. Arabic text badla nahi ja sakta |
+| **Hadith** | Book aur number se dhoondo, edit ya delete karo; **Add a Hadith** se naya daalo |
 
-Edit save karte hi public pages aur search mein badlao **foran** nazar aata hai (search fields automatic recompute hote hain). Hadith/Name delete karne par uske bookmarks bhi automatic hat jate hain.
+Har field sirf apni language leta hai (misaal: Urdu field mein English letters type nahi hote). Save karte hi badlao site aur search mein nazar aata hai.
 
-## Routes ki List
+**Blocked user** ko poori site ki jagah "Account blocked" ki screen dikhti hai.
 
-### Pages
-
-| Route | Kya hai | Login? |
-|-------|---------|--------|
-| `/` | Home | nahi |
-| `/quran`, `/quran/[surah]` | Surah list / reader | nahi |
-| `/hadith`, `/hadith/[book]`, `/hadith/[book]/[chapter]`, `/hadith/[book]/number/[number]` | Books / chapters / chapter page / number jump | nahi |
-| `/names` | 99 Names + audio player | nahi |
-| `/search` | Unified search | nahi |
-| `/register`, `/login` | Auth pages | — |
-| `/bookmarks` | Saved items | haan |
-| `/feedback` | Feedback bhejna | haan |
-| `/admin`, `/admin/users`, `/admin/names`, `/admin/ayahs`, `/admin/hadith`, `/admin/feedback` | Admin panel | sirf admin |
-
-### API Routes
-
-| Route | Methods | Kaam |
-|-------|---------|------|
-| `/api/register` | POST | Naya user (password bcrypt hash) |
-| `/api/auth/[...nextauth]` | GET, POST | NextAuth handler |
-| `/api/bookmarks` | GET, POST, DELETE | User ke bookmarks |
-| `/api/feedback` | POST | Feedback submit (blocked user ko 403) |
-| `/api/admin/names` | POST, PUT, DELETE | Names CRUD |
-| `/api/admin/ayahs` | PUT | Ayah translations edit |
-| `/api/admin/hadith` | POST, PUT, DELETE | Hadith CRUD |
-| `/api/admin/users` | POST | block / unblock / delete |
-| `/api/admin/feedback` | POST | Feedback status `resolved` |
+---
 
 ## File Structure
 
 ```
-DeenHub/                          <- repo root
-├── README.md                     <- ye file
-├── run-deenhub.bat               <- Windows: double-click, app + browser auto-open
-├── docs/                         <- project documents
-│   ├── SETUP_GUIDE.md            <- setup (windows laptop, offline demo)
-│   ├── USER_MANUAL.md            <- user manual
-│   ├── TEST_CASES.md             <- 37 automated + 35 manual test cases
-│   ├── DATA_VERIFICATION.md      <- hadith/quran data ki checking, missing translations list
-│   ├── FINAL_REPORT.md           <- BSIT FYP final report draft
-│   ├── FILE_MAP.md               <- har file kab bani, kis phase mein
-│   └── DeenHub_SRS_Design.docx   <- SRS + diagrams (ERD, use case, architecture...)
-└── web/                          <- asal Next.js app (saara code yahan hai)
-    ├── package.json              <- packages + scripts (dev/build/start/seed/admin/test)
-    ├── next.config.mjs           <- Next config (reactStrictMode)
-    ├── jsconfig.json             <- "@/" alias -> ./src/*
-    ├── postcss.config.mjs        <- Tailwind CSS 4 plugin
-    ├── .env.example              <- env template (copy karke .env.local banao)
-    ├── .env.local                <- aapki asal secrets (git mein NAHI jati)
-    ├── .gitignore
+DeenHub/
+├── README.md                  # Ye file
+├── run-deenhub.bat            # Windows auto-run
+├── docs/                      # Project documents (SRS, test cases, report waghera)
+└── web/                       # Asal application
+    ├── package.json           # Dependencies aur commands
+    ├── .env.example           # Environment file ka template
+    ├── next.config.mjs        # Next.js config
+    ├── jsconfig.json          # "@/" = src/ shortcut
+    ├── postcss.config.mjs     # Tailwind setup
     ├── data/
-    │   ├── names.js              <- 99 Names ka static data + audio timestamps
-    │   └── quran/*.json          <- Quran cache (Arabic/Urdu/English/info) — offline seed ke liye
-    ├── public/
-    │   ├── logo.png              <- site logo
-    │   └── audio.mp3             <- 99 Names recitation audio (3.9 MB)
+    │   ├── names.js           # 99 Names aur audio timestamps
+    │   └── quran/             # Quran ki JSON files
+    ├── public/                # logo.png, audio.mp3
     ├── scripts/
-    │   ├── seed-names.mjs        <- Names DB mein dalo
-    │   ├── seed-quran.mjs        <- Quran DB mein dalo (--check bhi hai)
-    │   ├── seed-hadith.mjs       <- Hadith DB mein dalo (--check, ~90 MB download pehli baar)
-    │   └── create-admin.mjs      <- admin account banao
-    ├── tests/
-    │   ├── normalize.test.js     <- Arabic/Urdu/English search normalize tests (18)
-    │   ├── keys.test.js          <- bookmark keys tests (3)
-    │   └── search.test.js        <- search query parsing tests (16)
+    │   ├── seed-names.mjs     # Names database mein daalta hai
+    │   ├── seed-quran.mjs     # Quran database mein daalta hai
+    │   ├── seed-hadith.mjs    # Hadith download karke daalta hai
+    │   └── create-admin.mjs   # Admin account
+    ├── tests/                 # ai, keys, normalize, search tests
     └── src/
-        ├── app/                  <- Pages + API routes (Next.js App Router)
-        │   ├── layout.js         <- root layout: fonts, navbar, footer, blocked-user gate
-        │   ├── globals.css       <- green-gold theme, RTL, language toggle CSS
-        │   ├── page.js           <- home
-        │   ├── not-found.js, error.js
+        ├── app/               # Pages aur API routes
+        │   ├── page.js        # Home
+        │   ├── layout.js      # Navbar, footer, blocked-user check
+        │   ├── globals.css    # Theme aur styles
         │   ├── quran/  hadith/  names/  search/
         │   ├── login/  register/  bookmarks/  feedback/
-        │   ├── admin/            <- admin pages (layout guard + dashboard + CRUD pages)
-        │   └── api/              <- register, bookmarks, feedback, auth, admin APIs
-        ├── components/
-        │   ├── Navbar.js, Footer.js, Providers.js, BookmarksProvider.js
-        │   ├── LanguageToggle.js, ViewToggle.js, Pagination.js, Highlight.js
-        │   ├── ReaderControls.js (ayah jump + font size), HadithJump.js
-        │   ├── NamesPlayer.js    <- audio player (play/pause/arrows/per-name)
-        │   ├── BookmarkButton.js, FeedbackForm.js, BlockedNotice.js
-        │   ├── cards/            <- AyahCard, HadithCard, NameCard (har jagah reuse)
-        │   └── admin/            <- ContentEditor, UserActions, FeedbackActions
+        │   ├── admin/         # Admin panel pages
+        │   └── api/           # auth, register, bookmarks, feedback, admin
+        ├── components/        # Navbar, player, toggles, buttons
+        │   ├── cards/         # AyahCard, HadithCard, NameCard
+        │   └── admin/         # ContentEditor, UserActions, FeedbackActions
         ├── lib/
-        │   ├── db.js             <- MongoDB connection
-        │   ├── auth.js           <- NextAuth options, getUser, requireUser, requireAdmin, blocked gate
-        │   ├── normalize.js      <- search text normalize (Arabic harakat hatana waghera)
-        │   ├── search.js         <- query parse (2:255, bukhari 1), word regex, filter builder
-        │   ├── script.js         <- field script validation (Arabic field mein Urdu letters rok)
-        │   ├── books.js          <- 5 hadith books ke slug/naam/order
-        │   ├── keys.js           <- bookmark keys (ayahKey, hadithKey, nameKey, parseKey)
-        │   └── adminApi.js       <- admin API helpers (auth guard, clean text, numbers)
-        └── models/               <- Mongoose models (9 collections, neeche dekho)
+        │   ├── db.js          # MongoDB connection
+        │   ├── auth.js        # Login aur permissions
+        │   ├── ai.js          # Gemini se query samajhna
+        │   ├── search.js      # Search logic
+        │   ├── normalize.js   # Arabic/Urdu/English text saaf karna
+        │   ├── script.js      # Admin fields ki language checking
+        │   ├── books.js       # 5 Hadith books ki list
+        │   ├── keys.js        # Bookmark keys
+        │   └── adminApi.js    # Admin API helpers
+        └── models/            # Database models
 ```
 
-## Database (Models)
+---
 
-MongoDB database ka naam **`deenhub`** hai (default URI: `mongodb://127.0.0.1:27017/deenhub`). 9 collections hain:
+## Developer Reference
 
-| Model | Collection ka kaam | Khas fields |
-|-------|-------------------|-------------|
-| `User` | Registered users | `name`, `email` (unique), `passwordHash` (select:false), `role` (user/admin), `blocked` |
-| `Bookmark` | User ke saved items | `userId`, `type` (ayah/hadith/name), `key` — teeno ka unique index |
-| `Feedback` | User feedback | `userId`, `name`/`email` snapshot, `type`, `subject`, `message`, `status` (new/resolved) |
-| `Name` | 99 Names | `number` (unique), arabic/roman/urdu/english, `audioStart`/`audioEnd`, search fields |
-| `Surah` | 114 Surahs | `number` (unique), names, `revelation`, `ayahCount` |
-| `Ayah` | 6,236 Ayahs | `surah`+`ayah` unique, arabic/urdu/english, `searchAr/Ur/En` |
-| `Book` | Hadith books meta | `slug` (unique), names, `order`, `hadithCount` |
-| `Chapter` | Hadith chapters | `book`+`number` unique, `firstHadith`/`lastHadith` |
-| `Hadith` | ~29,011 Hadith | `book`+`number` unique, `chapter`, arabic/urdu/english, `grades[]`, search fields |
+### Commands (`web/` folder se)
 
-**Search fields** (`searchAr`, `searchUr`, `searchEn`) har record par pehle se normalize karke rakhe hote hain, isliye search tez hai. Arabic search harakat (zer/zabar) hata kar match karta hai — `بِسْمِ` aur `بسم` dono milenge.
+| Command | Kaam |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm start` | Production server |
+| `npm test` | Automated tests (45) |
+| `npm run seed:names` | Names load |
+| `npm run seed:quran` | Quran load |
+| `npm run seed:hadith` | Hadith load |
+| `npm run admin` | Admin banana |
 
-## Available Commands
+Database mein daale baghair data check karna: `node scripts/seed-quran.mjs --check` ya `node scripts/seed-hadith.mjs --check`
 
-Saare commands `web/` folder se chalao:
+> **Khabardar:** seed scripts dobara chalane se admin panel ke edits overwrite ho jate hain.
 
-| Command | Kya karta hai |
-|---------|---------------|
-| `npm run dev` | Development server (port 3000, live reload) |
-| `npm run build` | Production build (`.next/` banti hai) |
-| `npm start` | Production server (build ke baad) |
-| `npm run seed:names` | 99 Names load karo |
-| `npm run seed:quran` | Quran load karo (`--check` flag se sirf check) |
-| `npm run seed:hadith` | Hadith load karo (`--check` flag se sirf check) |
-| `npm run admin` | Admin account banao (interactive) |
-| `npm test` | Vitest: 37 automated tests |
+### Database collections
 
-## Testing
+| Model | Kya rakhta hai |
+|---|---|
+| `User` | Naam, email, password hash, role, blocked |
+| `Bookmark` | User ke saved items |
+| `Feedback` | Users ke messages aur status |
+| `Name` | 99 Names |
+| `Surah`, `Ayah` | Quran |
+| `Book`, `Chapter`, `Hadith` | Hadith data |
 
-```bash
-cd web
-npm test
-```
+### API routes
 
-- **37 automated tests** pass hone chahiye (3 files): `tests/normalize.test.js` (18), `tests/search.test.js` (16), `tests/keys.test.js` (3). Ye DB ke baghair chalte hain.
-- **35 manual test cases** `docs/TEST_CASES.md` mein hain (auth, bookmarks, Quran, Hadith, Names, search, admin, UI, NFR). Real MongoDB + browser se khud run karke "Actual/Status" bharo.
-- **Data verification**: `node scripts/seed-quran.mjs --check` aur `node scripts/seed-hadith.mjs --check`; manual sunnah.com matching table `docs/DATA_VERIFICATION.md` mein hai.
+| Route | Kaam |
+|---|---|
+| `/api/register` | Naya account |
+| `/api/auth/[...nextauth]` | Login / logout / session |
+| `/api/bookmarks` | Bookmarks dekhna, add, remove |
+| `/api/feedback` | Feedback bhejna |
+| `/api/admin/*` | `users`, `feedback`, `names`, `ayahs`, `hadith` (sirf admin) |
+
+---
 
 ## Backup aur Restore
 
-**Backup** (MongoDB Database Tools chahiye) — `web/` se:
+MongoDB Database Tools chahiye.
+
+**Backup:**
 
 ```bash
 mongodump --uri="mongodb://127.0.0.1:27017/deenhub" --out=backup
 ```
 
-**Restore** (nayi/kharab machine par, MongoDB install karke):
+**Restore** (maujooda data replace ho jata hai):
 
 ```bash
 mongorestore --uri="mongodb://127.0.0.1:27017" --drop backup
 ```
 
-Backup folder (`backup/`) USB ya Google Drive par rakho. Sirf seed dobara chalane se users/bookmarks/admin edits **wapas nahi** aate — isliye backup hi behtar hai.
+Users, bookmarks aur admin edits sirf backup se wapas aate hain, seed scripts se nahi.
 
-## Troubleshooting (masle aur unke hal)
+---
+
+## Troubleshooting
 
 | Masla | Hal |
-|-------|-----|
-| `ECONNREFUSED 127.0.0.1:27017` | MongoDB service start karo: `services.msc` → MongoDB Server → Start, ya terminal: `net start MongoDB` |
-| Login ke baad wapas login par aa jata hai | `.env.local` mein `NEXTAUTH_SECRET` aur `NEXTAUTH_URL` check karo, phir server restart |
-| "Account blocked" notice | Admin ne is account ko block kiya hai — admin se unblock karwao (`/admin/users`) |
-| Port 3000 masroof / `EADDRINUSE` | Purana server band karo, ya `npm start -- -p 3001` chalao **aur** `.env.local` mein `NEXTAUTH_URL=http://localhost:3001` bhi badlo |
-| Pages khali (koi surah/hadith nahi) | Seed scripts nahi chali — `npm run seed:names`, `seed:quran`, `seed:hadith` dobara chalao (internet pehli baar chahiye hoga) |
-| Build ke baad purana UI dikhe | `web/.next` folder delete karke `npm run build` dobara, phir `npm start` |
-| `node -v` error / command not found | Node.js install nahi — [Prerequisites](#prerequisites-pehle-se-kya-chahiye) dekho, phir naya terminal kholo |
-| `.bat` "Node nahi mila" | Node.js install karo ya PATH mein add karo, phir dobara double-click |
-| Seed hadith download fail | Internet check karo (pehli baar ~90 MB aata hai, baad mein cache se offline) |
-| Search mein kuch nahi milta | Pehle seed chala hai ya nahi check karo; phir chhota lafz try karo (`mercy`, `2:255`) |
+|---|---|
+| `node` command not found | Node.js install karo, phir naya terminal kholo |
+| `ECONNREFUSED 127.0.0.1:27017` | `services.msc` kholo → **MongoDB Server** → Start |
+| Pages khali hain | Step 6 wali seed commands chalao |
+| `.env.local` not found | `web` folder mein Step 5 karo |
+| Login nahi tikta | `NEXTAUTH_SECRET` aur `NEXTAUTH_URL` check karo, server restart karo |
+| Port 3000 busy | `npm start -- -p 3001` chalao aur `.env.local` mein `NEXTAUTH_URL=http://localhost:3001` karo |
+| "AI search abhi available nahi" | Internet, `GEMINI_API_KEY` aur free limit check karo, ya Simple search use karo |
+| Code badla magar UI purana | `web/.next` delete karke `npm run build` |
+| Hadith download fail | Internet check karke `npm run seed:hadith` dobara chalao |
+| Audio nahi chalti | Check karo ke `web/public/audio.mp3` mojood hai aur browser tab mute nahi |
+
+---
 
 ## Data Sources aur Limitations
 
 | Data | Source |
-|------|--------|
-| Quran | [fawazahmed0/quran-api](https://github.com/fawazahmed0/quran-api) — Uthmani Arabic, Urdu: Fateh Muhammad Jalandhari, English: Saheeh International (Umm Muhammad). Repo mein cache `web/data/quran/` mein hai |
-| Hadith | [fawazahmed0/hadith-api](https://github.com/fawazahmed0/hadith-api) — 5 books, Arabic/Urdu/English editions, chapters aur grades |
-| 99 Names audio | Recitation audio file (`public/audio.mp3`), naam-wise timestamps project mein banaye gaye |
+|---|---|
+| Quran | [fawazahmed0/quran-api](https://github.com/fawazahmed0/quran-api) |
+| Hadith | [fawazahmed0/hadith-api](https://github.com/fawazahmed0/hadith-api) |
+| 99 Names audio | YouTube recitation, timestamps project mein banaye gaye |
 
-**Limitations (maloom hain, chhupaye nahi):**
-
-- Kuch hadith ka **Urdu translation dataset mein maujood nahi** (Bukhari 564, Muslim 23, Nasai 1809 waghera) — un pageon par Arabic/English dikhta hai. Detail: `docs/DATA_VERIFICATION.md`.
-- Muslim ke 122 records mein Arabic/English nahi; chapter names sirf English mein hain; grades sirf Abu Dawud/Tirmidhi/Nasai mein hain.
-- Hadith numbers dataset ke follow karte hain (kuch `12.2` jaise fractional hain), isliye sunnah.com se numbering farq ho sakta hai — text match karo, sirf number nahi.
-- Audio YouTube recitation se liya gaya hai; timestamps khud banaye gaye hain.
-
-## Docs Folder
-
-| File | Kya hai |
-|------|---------|
-| `docs/SETUP_GUIDE.md` | Windows laptop setup + offline demo checklist + backup |
-| `docs/USER_MANUAL.md` | Chhota user manual (guest/user/admin) |
-| `docs/TEST_CASES.md` | Automated (37) + manual (35) test cases |
-| `docs/DATA_VERIFICATION.md` | Data ki automatic + manual (sunnah.com) checking |
-| `docs/FINAL_REPORT.md` | BSIT final report draft (Word mein paste karke format lagana hai) |
-| `docs/FILE_MAP.md` | Har file ki phase-wise map |
-| `docs/DeenHub_SRS_Design.docx` | SRS document + diagrams (ERD, use case, architecture, sequence, wireframes) |
-
-## Project kain? (BSIT FYP)
-
-DeenHub BSIT final year project hai (student: Sarfraz). Pehle wale Asma-ul-Husna page (sirf 99 names + audio) ka upgrade hai. Tariqa: Waterfall model, 12 phases mein implementation. Scope: Quran + 5 hadith books + 99 names + search + login/bookmarks + admin panel. Scope se bahar: cloud deployment, tafseer, mobile app — ye mustaqbil ka kaam hai. Detail `docs/FINAL_REPORT.md` mein hai.
+- Kuch hadith ka **Urdu translation** source data mein nahi hai. Detail: [docs/DATA_VERIFICATION.md](docs/DATA_VERIFICATION.md).
+- Hadith numbering source dataset ke mutabiq hai, sunnah.com se farq ho sakta hai.
+- AI search ke results ki relevance hamesha perfect nahi hoti. Deeni masail ke liye kisi aalim se ruju karein.
+- Abhi sirf local computer par chalane ke liye hai; cloud deployment scope mein nahi.
