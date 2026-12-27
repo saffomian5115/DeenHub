@@ -2,7 +2,7 @@
 
 **Quran, Hadith aur Allah ke 99 Naam: aik jagah, aik search, aik saaf interface mein.**
 
-DeenHub aik web app hai jo aap ke apne computer par chalta hai. Is mein Quran (Arabic, Urdu, English), 5 Hadith books, audio ke saath 99 Names, AI-powered search, bookmarks, feedback aur admin panel hai. Data aap ke computer ke MongoDB mein rehta hai.
+DeenHub aik web app hai jo aap ke apne computer par chalta hai. Is mein Quran (Arabic, Urdu, English), 5 Hadith books, audio ke saath 99 Names, AI-powered search, bookmarks, feedback, admin panel aur do 3D pages (Hajj/Umrah guide aur Hadith library) hain. Data aap ke computer ke MongoDB mein rehta hai.
 
 Ye BSIT Final Year Project hai (Sarfraz).
 
@@ -32,6 +32,7 @@ Ye BSIT Final Year Project hai (Sarfraz).
 | **Quran** | 114 Surahs, 6,236 Ayahs: Arabic (Uthmani), Urdu (Fateh Muhammad Jalandhari), English (Saheeh International) |
 | **Hadith** | Sahih al-Bukhari, Sahih Muslim, Sunan Abu Dawud, Jami at-Tirmidhi, Sunan an-Nasai (taqreeban 29,000 hadith) |
 | **99 Names** | Arabic, Roman, Urdu aur English meaning, audio player ke saath |
+| **3D Pages** | 3D Hajj aur Umrah guide, aur 3D Hadith library. Dono `three.js` se bante hain aur internet maangte hain |
 | **AI Search** | Roman Urdu, Urdu, English ya Arabic mein sawal likho (Google Gemini). AI sirf search ke lafz samajhta hai, dikhaya jane wala har text database se aata hai |
 | **Simple Search** | AI ke baghair lafz aur reference search (`2:255`, `bukhari 1`) |
 | **Accounts** | Register, login, do roles (`user`, `admin`) |
@@ -182,7 +183,8 @@ Browser mein **http://localhost:3000** kholo. Setup mukammal.
 - [ ] Quran page par 114 surahs dikhti hain
 - [ ] Hadith page par 5 books dikhti hain
 - [ ] 99 Names page par audio chalti hai
-- [ ] Admin account se login par navbar mein **Admin** link aata hai
+- [ ] 3D icon par click karne se `/3d` page khulta hai aur us par do cards dikhte hain
+- [ ] Admin account se login par navbar mein **Admin** icon aata hai
 
 ---
 
@@ -237,7 +239,15 @@ Code mein kaam kar rahe ho to `npm run dev` use karo (changes foran nazar aate h
 
 Parhne aur search ke liye login zaroori nahi.
 
-**Upar ke menu (navbar) se:** Home, Quran, Hadith, 99 Names, Search, Bookmarks, Feedback aur Login. Translation language (Urdu + English / Urdu / English) bhi yahin se chunte hain.
+**Upar ke menu (navbar) se:** Home, Quran, Hadith, 99 Names, Search, Bookmarks, Feedback, 3D aur Login. Navbar mein sirf icons hain; har icon par mouse le jao to uska naam dikhta hai (mobile par tap karo). Translation language (Urdu + English / Urdu / English) bhi yahin se chunte hain.
+
+#### 3D pages
+
+1. Navbar mein **3D** (cube) icon dabao. `/3d` page khulta hai.
+2. Wahan do cards hain: **3D Hajj and Umrah Guide** aur **3D Hadith Library**.
+3. Card par click karo. Page naye tab mein khulta hai.
+
+Dono pages internet maangte hain kyunki `three.js` library `cdn.jsdelivr.net` se aati hai. Home page par bhi ye dono cards hain.
 
 #### Quran parhna
 
@@ -327,7 +337,9 @@ DeenHub/
     ├── data/
     │   ├── names.js           # 99 Names aur audio timestamps
     │   └── quran/             # Quran ki JSON files
-    ├── public/                # logo.png, audio.mp3
+    ├── public/
+    │   ├── logo.png, audio.mp3
+    │   └── 3d/                # Do 3D HTML pages aur assets/page-turn.mp3 (static files)
     ├── scripts/
     │   ├── seed-names.mjs     # Names database mein daalta hai
     │   ├── seed-quran.mjs     # Quran database mein daalta hai
@@ -341,6 +353,7 @@ DeenHub/
         │   ├── globals.css    # Theme aur styles
         │   ├── quran/  hadith/  names/  search/
         │   ├── login/  register/  bookmarks/  feedback/
+        │   ├── 3d/            # /3d page: do 3D cards
         │   ├── admin/         # Admin panel pages
         │   └── api/           # auth, register, bookmarks, feedback, admin
         ├── components/        # Navbar, player, toggles, buttons
@@ -436,6 +449,8 @@ Users, bookmarks aur admin edits sirf backup se wapas aate hain, seed scripts se
 | "AI search abhi available nahi" | Internet, `GEMINI_API_KEY` aur free limit check karo, ya Simple search use karo |
 | Code badla magar UI purana | `web/.next` delete karke `npm run build` |
 | Hadith download fail | Internet check karke `npm run seed:hadith` dobara chalao |
+| 3D page khali ya kala | Internet check karo. 3D pages `three.js` ko `cdn.jsdelivr.net` se load karte hain |
+| 3D page par sound nahi | Check karo ke `web/public/3d/assets/page-turn.mp3` mojood hai |
 | Audio nahi chalti | Check karo ke `web/public/audio.mp3` mojood hai aur browser tab mute nahi |
 
 ---
@@ -447,8 +462,10 @@ Users, bookmarks aur admin edits sirf backup se wapas aate hain, seed scripts se
 | Quran | [fawazahmed0/quran-api](https://github.com/fawazahmed0/quran-api) |
 | Hadith | [fawazahmed0/hadith-api](https://github.com/fawazahmed0/hadith-api) |
 | 99 Names audio | YouTube recitation, timestamps project mein banaye gaye |
+| 3D pages | Project ke saath aaye do standalone HTML files (`web/public/3d/`) |
 
 - Kuch hadith ka **Urdu translation** source data mein nahi hai. Detail: [docs/DATA_VERIFICATION.md](docs/DATA_VERIFICATION.md).
 - Hadith numbering source dataset ke mutabiq hai, sunnah.com se farq ho sakta hai.
 - AI search ke results ki relevance hamesha perfect nahi hoti. Deeni masail ke liye kisi aalim se ruju karein.
+- 3D pages project ki apni 2 HTML files hain. In ka code jaan boojh kar nahi badla gaya, is liye ye `three.js` CDN par depend karte hain aur offline nahi chalte.
 - Abhi sirf local computer par chalane ke liye hai; cloud deployment scope mein nahi.

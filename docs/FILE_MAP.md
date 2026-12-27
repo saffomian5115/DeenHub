@@ -25,7 +25,7 @@ Har file sirf ek phase me banegi. Sab paths `web/` ke andar hain. Language: Java
 |---|---|
 | `src/app/globals.css` | green-gold theme, fonts, RTL, buttons, cards, forms, tables, language toggle CSS |
 | `src/app/layout.js`, `page.js`, `not-found.js`, `error.js` | layout, home, error pages |
-| `src/components/Navbar.js`, `Footer.js` | sare links (Admin link sirf admin ko) |
+| `src/components/Navbar.js`, `Footer.js` | sare links vector icons ki shakal mein (3D aur Admin icon bhi) |
 | `src/components/Providers.js`, `BookmarksProvider.js` | session aur bookmarks state (bookmarks ek hi baar load) |
 | `src/components/LanguageToggle.js` | Urdu / English / dono |
 | `src/components/Pagination.js` | page numbers |
@@ -81,6 +81,12 @@ Cards `highlight` prop Phase 3 se hi lenge, isliye dobara nahi khulenge.
 ## Phase 11: Testing
 - `tests/normalize.test.js`, `tests/search.test.js`
 - `docs/TEST_CASES.md`
+
+## Phase 13: 3D pages
+- `public/3d/DeenHub_3D_Hajj_and_Umrah_Guide.html`, `public/3d/DeenHub_3D_Hadith_Library.html` (static, code change ke baghair)
+- `public/3d/assets/page-turn.mp3` (Hadith library ka page turn sound)
+- `src/app/3d/page.js` (do 3D cards)
+- Home page aur navbar par 3D entry
 
 ## Phase 12: Demo
 - `docs/SETUP_GUIDE.md`, `docs/USER_MANUAL.md`, final report, slides

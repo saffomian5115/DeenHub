@@ -7,6 +7,11 @@ const SECTIONS = [
   { href: "/names", arabic: "الأسماء الحسنى", title: "99 Names of Allah", text: "Meanings in Urdu and English, with audio." },
 ];
 
+const THREE_D = [
+  { href: "/3d/DeenHub_3D_Hajj_and_Umrah_Guide.html", title: "3D Hajj and Umrah Guide", text: "Every rite of Umrah and Hajj as an interactive 3D walkthrough." },
+  { href: "/3d/DeenHub_3D_Hadith_Library.html", title: "3D Hadith Library", text: "Open the Hadith books on a 3D shelf and turn the pages." },
+];
+
 export default function HomePage() {
   return (
     <>
@@ -31,6 +36,19 @@ export default function HomePage() {
             <p className="muted text-sm">{section.text}</p>
           </Link>
         ))}
+      </section>
+
+      <section className="mt-8">
+        <h2 className="page-title !text-xl mb-3">3D</h2>
+        <div className="grid gap-3 md:grid-cols-2">
+          {THREE_D.map((item) => (
+            <a key={item.href} href={item.href} target="_blank" rel="noopener" className="card tile">
+              <span className="badge">3D</span>
+              <h3 className="mt-2 text-lg font-semibold">{item.title}</h3>
+              <p className="muted text-sm">{item.text}</p>
+            </a>
+          ))}
+        </div>
       </section>
     </>
   );

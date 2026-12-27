@@ -102,6 +102,16 @@
   .name-tile.active { border-color: var(--gold); box-shadow: 0 0 20px rgba(230, 195, 106, 0.3); }
 }
 
+/* Navbar icon links */
+.nav-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.4rem; height: 2.4rem; border-radius: 999px;
+  border: 1px solid transparent; transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+.nav-icon svg { width: 1.3rem; height: 1.3rem; }
+.nav-icon:hover { color: var(--gold); border-color: var(--line); background: rgba(230, 195, 106, 0.1); }
+.nav-icon.active { color: var(--gold); border-color: var(--line); background: rgba(230, 195, 106, 0.16); }
+
 /* Grid / List toggle (ViewToggle) */
 .view-btn { width: 2.2rem; height: 2.2rem; padding: 0; }
 .view-btn svg { width: 1.15rem; height: 1.15rem; }

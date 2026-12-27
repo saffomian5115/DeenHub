@@ -6,6 +6,7 @@
 - **Hadith** (`/hadith`): Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasai. Book -> chapter -> hadith, ya "Hadith number" daal kar seedha. Jis hadith ki Urdu translation dataset mein nahi, us ka Arabic/English dikhta hai.
 - **99 Names** (`/names`): har naam ka Arabic, Urdu, English meaning. "Play" se poori audio, kisi naam par click se sirf wahi naam. Keyboard arrows se agla/pichla naam.
 - **Search** (`/search`): Arabic (zer-zabar ke baghair bhi), Urdu ya English likho. Reference bhi chalta hai: `2:255`, `bukhari 1`. Results Quran / Hadith / Names ke sections mein, matching lafz highlight.
+- **3D** (`/3d`): navbar ke cube icon se khulta hai. Do cards: 3D Hajj and Umrah Guide aur 3D Hadith Library. Card par click se page naye tab mein khulta hai. Home page par bhi ye cards hain. Dono pages internet maangte hain.
 
 ## Registered user
 - **Register** (`/register`) aur **Login** (`/login`) naam, email, password se.
@@ -14,7 +15,7 @@
 - Logout navbar se.
 
 ## Admin
-Admin account `npm run admin` se banta hai. Login ke baad navbar mein **Admin** aata hai (`/admin`).
+Admin account `npm run admin` se banta hai. Login ke baad navbar mein **Admin** (shield) icon aata hai (`/admin`).
 - **Dashboard:** Users, Names, Ayahs, Hadith ki ginti.
 - **Users:** sab users ki list.
 - **Names:** naam ki meanings add / edit / delete.
